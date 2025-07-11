@@ -2,9 +2,11 @@ const express = require("express");
 const userModel = require("../modules/user");
 const bcrypt = require("bcrypt");
 const { body, validationResult } = require("express-validator");
+const jwt = require("jsonwebtoken");
 
 const router = express.Router();
 
+// Route to render the registration page
 router.get("/register", (req, res) => {
   res.render("register");
 });
@@ -49,6 +51,7 @@ router.post(
   }
 );
 
+// Route to render the login page
 router.get("/login", (req, res) => {
   res.render("login");
 });
@@ -57,6 +60,7 @@ router.post(
   "/login-information",
   body("username").trim().isLength({ min: 3 }),
   body("password").trim().isLength({ min: 5 }),
+
   async (req, res) => {
     const error = validationResult(req);
 
@@ -84,7 +88,15 @@ router.post(
         .json({ message: "username or password is incorrect" });
     }
 
-    res.send("login successful");
+    const token = jwt.sign(
+      {
+        id: user._id,
+        username: user.UserName,
+        email: user.Gmail,
+      },
+      process.env.JWT_SECRET
+    );
+    res.redirect("/auth/dashboard");
   }
 );
 
