@@ -89,7 +89,7 @@
 
 <body>
     <h1>To-Do List</h1>
-    <form id="todoForm" onsubmit="return addTodo();">
+    <form id="todoForm" onsubmit="return addTodo();" method="post" action="/auth/add-todos">
         <input name="todo" type="text" id="todoInput" placeholder="Add a new task" required>
         <input name="date" type="date" id="todoDate" required>
         <button type="submit">Add Task</button>
