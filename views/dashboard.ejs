@@ -59,17 +59,28 @@
             padding: 15px;
             border-radius: 5px;
             box-shadow: 0 0 5px rgba(0, 0, 0, 0.1);
-            display: flex;
-            justify-content: space-between;
+            display: grid;
+            grid-template-columns: 30px 1fr 100px;
+            gap: 15px;
             align-items: center;
         }
+        .todo-item .task-content {
+            display: flex;
+            flex-direction: column;
+        }
+        .due-date {
+            font-size: 0.8em;
+            color: #666;
+        }
 
+        .item-actions {
+            display: flex;
+            gap: 10px;
+        }
         .item-actions a {
-            margin-left: 10px;
             color: #007bff;
             text-decoration: none;
         }
-
         .item-actions a:hover {
             text-decoration: underline;
         }
@@ -79,10 +90,12 @@
 <body>
     <h1>To-Do List</h1>
     <form id="todoForm" onsubmit="return addTodo();">
-        <input type="text" id="todoInput" placeholder="Add a new task" required>
-        <button type="button">Add Task</button>
+        <input name="todo" type="text" id="todoInput" placeholder="Add a new task" required>
+        <input name="date" type="date" id="todoDate" required>
+        <button type="submit">Add Task</button>
     </form>
 
+    <h2>Your Todos</h2>
     <ul class="todo-list" id="todoList"></ul>
 
     <script>
@@ -90,13 +103,16 @@
 
         function addTodo() {
             const todoInput = document.getElementById("todoInput");
+            const todoDate = document.getElementById("todoDate");
             const todoValue = todoInput.value;
+            const todoDueDate = todoDate.value;
 
             // Add the new task to the todos array
-            todos.push(todoValue);
+            todos.push({ task: todoValue, date: todoDueDate });
 
-            // Clear the input field
+            // Clear the input fields
             todoInput.value = '';
+            todoDate.value = '';
 
             // Update the displayed tasks
             displayTodos();
@@ -113,7 +129,11 @@
                 const listItem = document.createElement("li");
                 listItem.className = "todo-item";
                 listItem.innerHTML = `
-                    ${todo}
+                    <input type="checkbox" id="todoCheckbox${index}">
+                    <div class="task-content">
+                        <div>${todo.task}</div>
+                        <div class="due-date">Due: ${todo.date}</div>
+                    </div>
                     <div class="item-actions">
                         <a href="#" onclick="editTodo(${index})">Edit</a>
                         <a href="#" onclick="deleteTodo(${index})">Delete</a>
@@ -125,7 +145,9 @@
 
         function editTodo(index) {
             const todoInput = document.getElementById("todoInput");
-            todoInput.value = todos[index];
+            const todoDate = document.getElementById("todoDate");
+            todoInput.value = todos[index].task;
+            todoDate.value = todos[index].date;
 
             // Remove the task from the array for editing
             todos.splice(index, 1);

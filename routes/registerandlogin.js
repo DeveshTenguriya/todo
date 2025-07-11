@@ -96,6 +96,9 @@ router.post(
       },
       process.env.JWT_SECRET
     );
+
+    res.cookie("token", token);
+
     res.redirect("/auth/dashboard");
   }
 );
