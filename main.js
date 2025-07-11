@@ -1,5 +1,6 @@
 const express = require("express");
 const RaLrouter = require("./routes/registerandlogin");
+const Dashrouter= require("./routes/dashboard")
 const dotenv = require("dotenv");
 
 const app = express();
@@ -15,5 +16,6 @@ app.use(express.urlencoded({ extended: true }));
 app.use(express.json());
 
 app.use("/user", RaLrouter);
+app.use("/auth",Dashrouter)
 
 app.listen(3000);
