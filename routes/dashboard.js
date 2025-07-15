@@ -1,16 +1,17 @@
 const express = require("express");
 const todosModel = require("../modules/todos");
+const Authentication = require("../middleware/auth");
 
 const router = express.Router();
 
 router.use(express.urlencoded({ extended: true }));
 router.use(express.json());
 
-router.get("/dashboard", (req, res) => {
+router.get("/dashboard", Authentication, (req, res) => {
   res.render("dashboard");
 });
 
-router.post("/add-todos", async (req, res) => {
+router.post("/add-todos", Authentication, async (req, res) => {
   try {
     const { todo, date } = req.body;
     const newtodo = await todosModel.create({

@@ -4,160 +4,282 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>To-Do List</title>
+    <title>Todo App</title>
     <style>
+        /* General Styles */
         body {
-            font-family: Arial, sans-serif;
-            background-color: #f4f4f4;
+            background: linear-gradient(135deg, #d1c4e9, #e1bee7);
+            /* Smooth pastel purple gradient */
+            font-family: 'Arial', sans-serif;
             margin: 0;
             padding: 20px;
         }
 
+        .container {
+            max-width: 800px;
+            /* Increased width */
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.9);
+            /* White background with transparency */
+            padding: 20px;
+            border-radius: 15px;
+            /* Rounded corners */
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+            /* Slightly softer shadow */
+        }
+
+        /* Header Styles */
         h1 {
             text-align: center;
             color: #333;
         }
 
-        form {
-            background: white;
-            padding: 20px;
-            border-radius: 5px;
-            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+        /* Input Container Styles */
+        .input-container {
+            display: flex;
+            justify-content: space-between;
             margin-bottom: 20px;
         }
 
-        input {
-            width: calc(100% - 22px);
-            padding: 10px;
-            margin-bottom: 10px;
+        /* Input Styles */
+        input[type="text"] {
+            flex: 1;
+            /* Allow inputs to grow */
+            padding: 12px;
             border: 1px solid #ccc;
             border-radius: 5px;
+            margin-right: 10px;
+            /* Space between inputs */
+            font-size: 16px;
+            transition: border-color 0.3s, background-color 0.3s;
+            /* Transition for smooth effect */
         }
 
+        /* Focus Styles */
+        input[type="text"]:focus {
+            border-color: black;
+            /* Change border color to black */
+            background-color: rgba(128, 0, 128, 0.2);
+            /* Light purple background on focus */
+            outline: none;
+            /* Remove default outline */
+        }
+
+        /* Button Styles */
         button {
-            padding: 10px;
+            padding: 12px 20px;
             background-color: #28a745;
             color: white;
             border: none;
             border-radius: 5px;
             cursor: pointer;
-            width: 100%;
+            font-size: 16px;
+            transition: background-color 0.3s, transform 0.2s;
         }
 
         button:hover {
             background-color: #218838;
+            /* Darker green on hover */
+            transform: translateY(-2px);
+            /* Slight lift effect */
         }
 
-        .todo-list {
-            list-style-type: none;
-            padding: 0;
+        /* Todo List Styles */
+        .todos {
+            margin-top: 20px;
         }
 
         .todo-item {
-            background: white;
-            margin: 10px 0;
-            padding: 15px;
-            border-radius: 5px;
-            box-shadow: 0 0 5px rgba(0, 0, 0, 0.1);
-            display: grid;
-            grid-template-columns: 30px 1fr 100px;
-            gap: 15px;
-            align-items: center;
-        }
-        .todo-item .task-content {
             display: flex;
-            flex-direction: column;
-        }
-        .due-date {
-            font-size: 0.8em;
-            color: #666;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            background-color: #f9f9f9;
+            margin-bottom: 10px;
+            transition: background-color 0.3s;
         }
 
-        .item-actions {
-            display: flex;
-            gap: 10px;
+        .todo-item:hover {
+            background-color: #e9ecef;
+            /* Light gray on hover */
         }
-        .item-actions a {
-            color: #007bff;
-            text-decoration: none;
+
+        .todo-item p {
+            margin: 0;
+            flex: 1;
+            /* Allow text to grow */
+            margin-right: 15px;
+            /* Space between text and buttons */
         }
-        .item-actions a:hover {
-            text-decoration: underline;
+
+        /* Button Styles for Todo Items */
+        .todo-item button {
+            margin-left: 10px;
+            padding: 5px 10px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        .todo-item button.edit {
+            background-color: #007bff;
+            /* Blue for edit */
+            color: white;
+        }
+
+        .todo-item button.edit:hover {
+            background-color: #0056b3;
+            /* Darker blue on hover */
+        }
+
+        .todo-item button.delete {
+            background-color: #dc3545;
+            /* Red for delete */
+            color: white;
+        }
+
+        .todo-item button.delete:hover {
+            background-color: #c82333;
+            /* Darker red on hover */
         }
     </style>
 </head>
 
 <body>
-    <h1>To-Do List</h1>
-    <form id="todoForm" onsubmit="return addTodo();" method="post" action="/auth/add-todos">
-        <input name="todo" type="text" id="todoInput" placeholder="Add a new task" required>
-        <input name="date" type="date" id="todoDate" required>
-        <button type="submit">Add Task</button>
-    </form>
-
-    <h2>Your Todos</h2>
-    <ul class="todo-list" id="todoList"></ul>
-
+    <div class="container">
+        <h1>Task Manager</h1>
+        <div class="input-container">
+            <input type="text" class="work-type" placeholder="Work">
+            <input type="text" class="description" placeholder="Description">
+            <button onclick="handelAdd()">Add</button>
+        </div>
+        <div class="todos"></div>
+    </div>
+   
     <script>
-        const todos = [];
+        const todos = JSON.parse(localStorage.getItem("todos")) || [];
 
-        function addTodo() {
-            const todoInput = document.getElementById("todoInput");
-            const todoDate = document.getElementById("todoDate");
-            const todoValue = todoInput.value;
-            const todoDueDate = todoDate.value;
+        displayTod();
 
-            // Add the new task to the todos array
-            todos.push({ task: todoValue, date: todoDueDate });
+        function handelAdd(params) {
+            const workinput = document.querySelector(".work-type");
+            const discriptioninput = document.querySelector(".description");
 
-            // Clear the input fields
-            todoInput.value = '';
-            todoDate.value = '';
+            const workValue = workinput.value;
+            const discriptionValue = discriptioninput.value;
 
-            // Update the displayed tasks
-            displayTodos();
-
-            // Prevent form submission
-            return false;
-        }
-
-        function displayTodos() {
-            const todoList = document.getElementById("todoList");
-            todoList.innerHTML = ''; // Clear the list before displaying tasks
-
-            todos.forEach((todo, index) => {
-                const listItem = document.createElement("li");
-                listItem.className = "todo-item";
-                listItem.innerHTML = `
-                    <input type="checkbox" id="todoCheckbox${index}">
-                    <div class="task-content">
-                        <div>${todo.task}</div>
-                        <div class="due-date">Due: ${todo.date}</div>
-                    </div>
-                    <div class="item-actions">
-                        <a href="#" onclick="editTodo(${index})">Edit</a>
-                        <a href="#" onclick="deleteTodo(${index})">Delete</a>
-                    </div>
-                `;
-                todoList.appendChild(listItem);
+            todos.push({
+                Work: workValue,
+                Description: discriptionValue,
             });
+
+            workinput.value = "";
+            discriptioninput.value = "";
+
+            console.log(todos);
+
+            Storage();
+            displayTod();
         }
 
-        function editTodo(index) {
-            const todoInput = document.getElementById("todoInput");
-            const todoDate = document.getElementById("todoDate");
-            todoInput.value = todos[index].task;
-            todoDate.value = todos[index].date;
+        function displayTod(params) {
+            let template = "";
 
-            // Remove the task from the array for editing
-            todos.splice(index, 1);
-            displayTodos();
+            todos.forEach((item, index) => {
+                html = `
+ <div style="display: grid; grid-template-columns: 1fr 2fr auto; align-items: center; margin-bottom: 10px; padding: 10px; border: 1px solid #ccc; border-radius: 5px; background-color: #f9f9f9; font-weight: bold;">
+    <div>Task</div>
+    <div>Details</div>
+    <div>Update</div>
+</div>
+
+<!-- Example of Todo Items -->
+<div id="todo-list">
+    <div style="display: grid; grid-template-columns: 1fr 2fr auto; align-items: center; margin-bottom: 10px; padding: 10px; border: 1px solid #ccc; border-radius: 5px; background-color: #f9f9f9;">
+        <p style="margin: 0;">${item.Work}</p> 
+        <p style="margin: 0;">${item.Description}</p> 
+        <div>
+            <button onclick="handelEdit(${index})" style="margin-left: 10px; padding: 5px 10px; border: none; border-radius: 5px; background-color: #28a745; color: white; cursor: pointer;">Update</button>
+            <button onclick="handelDelete(${index})" style="margin-left: 10px; padding: 5px 10px; border: none; border-radius: 5px; background-color: #dc3545; color: white; cursor: pointer;">Delete</button>
+        </div>
+    </div>
+    <!-- Repeat the above div for each Todo item -->
+</div>
+
+    `;
+                template += html;
+            });
+
+            document.querySelector(".todos").innerHTML = template;
         }
 
-        function deleteTodo(index) {
-            todos.splice(index, 1);
-            displayTodos();
+        // Apply styles to input fields and button
+        function applyStyles() {
+            const workInput = document.querySelector(".work-type");
+            const descriptionInput = document.querySelector(".description");
+            const addButton = document.querySelector(".input-container button");
+
+            // Style the input fields
+            workInput.style.padding = "10px";
+            workInput.style.border = "1px solid #ccc";
+            workInput.style.borderRadius = "5px";
+            workInput.style.marginRight = "10px"; // Space between inputs
+
+            descriptionInput.style.padding = "10px";
+            descriptionInput.style.border = "1px solid #ccc";
+            descriptionInput.style.borderRadius = "5px";
+            descriptionInput.style.marginRight = "10px"; // Space between inputs
+
+            // Style the add button
+            addButton.style.padding = "10px";
+            addButton.style.backgroundColor = "#28a745";
+            addButton.style.color = "white";
+            addButton.style.border = "none";
+            addButton.style.borderRadius = "5px";
+            addButton.style.cursor = "pointer";
+
+            // Add hover effect for the button
+            addButton.onmouseover = function () {
+                addButton.style.backgroundColor = "#218838"; // Darker green on hover
+            };
+            addButton.onmouseout = function () {
+                addButton.style.backgroundColor = "#28a745"; // Original color
+            };
         }
+
+        // Call applyStyles to style the input fields and button
+        applyStyles();
+
+        function handelEdit(id) {
+            const workinput = document.querySelector(".work-type");
+            const discriptioninput = document.querySelector(".description");
+
+            const editid = id;
+            //todos.splice(userid, 1): This removes the object at the specified index (userid) from the todos array.
+            //The splice method returns an array containing the removed elements.
+            let edit = todos.splice(editid, 1);
+
+            //edit[0].Work: This accesses the Work property of the first object in the todos array.
+            workinput.value = edit[0].Work;
+            //edit[0].Description: This accesses the Description property of the first object in the todos array.
+            discriptioninput.value = edit[0].Description;
+        }
+
+        function handelDelete(ids) {
+            const deleteid = ids;
+
+            todos.splice(deleteid, 1);
+
+            displayTod();
+            Storage();
+        }
+
+        function Storage() {
+            localStorage.setItem("todos", JSON.stringify(todos));
+        }
+
     </script>
 </body>
 
