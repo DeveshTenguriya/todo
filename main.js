@@ -15,6 +15,7 @@ app.use(cookieparser());
 
 // Always establish the database connection after the [dotenv.config()] as it load the env file
 // and the MONGO_URI is used in the DBconnection file.
+// demo testing
 const DBconnection = require("./config/DBconnection");
 DBconnection();
 
